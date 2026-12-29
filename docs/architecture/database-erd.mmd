@@ -1,0 +1,52 @@
+erDiagram
+    MONITORED_ENDPOINTS {
+        int id PK
+        string name
+        string url UK
+        text description
+        int check_interval
+        float timeout_seconds
+        bool is_active
+        string status
+        int consecutive_failures
+        datetime last_checked_at
+        datetime created_at
+        datetime updated_at
+    }
+
+    CHECK_RESULTS {
+        int id PK
+        int endpoint_id FK
+        bool is_success
+        int status_code
+        float response_time_ms
+        string error_type
+        text error_message
+        datetime checked_at
+    }
+
+    INCIDENTS {
+        int id PK
+        int endpoint_id FK
+        string status
+        int failure_count
+        text summary
+        datetime started_at
+        datetime resolved_at
+    }
+
+    NOTIFICATIONS {
+        int id PK
+        int endpoint_id FK
+        int incident_id FK
+        string event_type
+        string title
+        text message
+        bool is_read
+        datetime created_at
+    }
+
+    MONITORED_ENDPOINTS ||--o{ CHECK_RESULTS : "records"
+    MONITORED_ENDPOINTS ||--o{ INCIDENTS : "triggers"
+    MONITORED_ENDPOINTS ||--o{ NOTIFICATIONS : "generates"
+    INCIDENTS ||--o{ NOTIFICATIONS : "produces"

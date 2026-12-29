@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    participant APS as APScheduler (10s tick)
+    participant MS as MonitoringScheduler
+    participant DB as SQLite (SQLAlchemy)
+    participant SEC as SSRF Validator
+    participant HTTP as HTTPX AsyncClient
+    participant EXT as Target Endpoint
+    participant INC as Incident Service
+
+    APS->>MS: run_due_checks()
+    MS->>DB: Query active MonitoredEndpoints due for check
+    DB-->>MS: Due endpoint IDs
+
+    loop For each due endpoint (bounded by Semaphore)
+        MS->>MS: Acquire _state_lock & check _in_flight_ids
+        alt Already in-flight
+            MS-->>MS: Skip overlapping check
+        else Not in-flight
+            MS->>DB: Load target_url & timeout_seconds
+            MS->>HTTP: Acquire asyncio.Semaphore slot
+            HTTP->>SEC: validate_target_url(url, resolve_dns=True)
+            alt SSRF or DNS validation fails
+                SEC-->>HTTP: SecurityValidationError
+                HTTP-->>MS: CheckOutcome(is_success=False, ssrf_blocked/dns_error)
+            else URL & DNS valid
+                HTTP->>EXT: stream("GET", url, follow_redirects=False)
+                EXT-->>HTTP: HTTP status code (body not buffered)
+                HTTP-->>MS: CheckOutcome(is_success, status_code, latency_ms)
+            end
+            MS->>INC: record_check_outcome(db, endpoint, outcome)
+            INC->>DB: Insert CheckResult & update MonitoredEndpoint
+            MS->>MS: Release _in_flight_ids lock
+        end
+    end

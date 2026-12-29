@@ -82,87 +82,50 @@ Tracks incident start and recovery notifications with filtering and read/unread 
 
 ## Architecture
 
-API Sentinel follows a layered modular architecture separating presentation, HTTP routing, business logic, asynchronous monitoring, and persistence.
+API Sentinel follows a layered C4 architecture separating presentation, HTTP routing, business logic, asynchronous monitoring, and SQLite persistence within a single-process FastAPI deployment.
+
+### System Context (C4 Level 1)
+
+```mermaid
+flowchart LR
+    user["Developer / Operator<br/>(Local User)"]
+    sentinel["API Sentinel<br/>(FastAPI + APScheduler + SQLite)<br/>127.0.0.1:8000"]
+    targets["External Target APIs & Websites<br/>(Public HTTP/HTTPS Endpoints)"]
+    cdn["Chart.js CDN<br/>(cdn.jsdelivr.net)"]
+
+    user -->|"Registers endpoints, inspects<br/>incidents & analytics (HTTP/UI)"| sentinel
+    sentinel -->|"Sends non-redirecting GET<br/>health checks (HTTP/HTTPS)"| targets
+    user -->|"Loads Chart.js script<br/>in browser (HTTPS)"| cdn
+```
+
+### Container Architecture (C4 Level 2)
 
 ```mermaid
 flowchart TB
-    subgraph Presentation["Presentation Layer"]
-        browser["Web Browser"]
-        jinja["Jinja2 Templates (HTML5 / CSS3)"]
-        js["Vanilla JS Modules & Chart.js"]
-        browser -->|"GET HTML Pages"| jinja
-        browser -->|"Fetch JSON & Render Charts"| js
+    user["Developer / Operator"]
+
+    subgraph Boundary["API Sentinel Host (127.0.0.1, Single Process)"]
+        browser["Web Browser UI<br/>(Jinja2 HTML5, CSS3, Vanilla JS, Chart.js)"]
+        api["FastAPI Web & API Application<br/>(Uvicorn ASGI, Python 3.14)"]
+        sched["In-Process Monitoring Scheduler<br/>(APScheduler AsyncIOScheduler + HTTPX)"]
+        db[("SQLite Database<br/>(api_sentinel.db, WAL + FK PRAGMAs)")]
+        alembic["Alembic CLI<br/>(Schema Migrations)"]
     end
 
-    subgraph Application["Application Layer (FastAPI)"]
-        fastapi["FastAPI App & Lifespan (app/main.py)"]
-        pages["Page Routes (pages.py)"]
-        api_routes["REST API Routes (/api/v1/*)"]
-        deps["Dependencies (get_db)"]
-        schemas["Pydantic v2 Schemas"]
-        fastapi --> pages
-        fastapi --> api_routes
-        pages --> jinja
-        js -->|"HTTP / JSON"| api_routes
-        api_routes --> schemas
-        api_routes --> deps
-    end
+    targets["External HTTP/HTTPS Endpoints"]
+    cdn["Chart.js CDN"]
 
-    subgraph Business["Business Logic Layer (Services)"]
-        ep_svc["Endpoint Service"]
-        inc_svc["Incident Service"]
-        an_svc["Analytics Service"]
-        notif_svc["Notification Service"]
-        api_routes --> ep_svc
-        api_routes --> inc_svc
-        api_routes --> an_svc
-        api_routes --> notif_svc
-        inc_svc --> notif_svc
-    end
-
-    subgraph Monitoring["Monitoring Layer"]
-        sched["APScheduler (AsyncIOScheduler)"]
-        guard["Overlap Guard & asyncio.Semaphore"]
-        checker["Async HTTPX Checker (GET, no redirects)"]
-        ssrf["SSRF Security Validator (URL / IP / DNS)"]
-        ext["External HTTP/HTTPS Endpoints"]
-        fastapi -->|"Startup / Shutdown"| sched
-        api_routes -->|"Manual Check Trigger"| sched
-        sched --> guard
-        guard --> checker
-        ep_svc -->|"Validate URL on Create/Update"| ssrf
-        checker -->|"Pre-check DNS Revalidation"| ssrf
-        checker -->|"HTTP GET Stream"| ext
-        checker -->|"Record Outcome"| inc_svc
-    end
-
-    subgraph Data["Data Layer"]
-        orm["SQLAlchemy 2.x ORM & SessionLocal"]
-        m_ep["MonitoredEndpoint"]
-        m_chk["CheckResult"]
-        m_inc["Incident"]
-        m_notif["Notification"]
-        alembic["Alembic Migrations"]
-        sqlite[("SQLite Database (WAL + FK PRAGMAs)")]
-        deps --> orm
-        ep_svc --> orm
-        inc_svc --> orm
-        an_svc --> orm
-        notif_svc --> orm
-        sched --> orm
-        orm --> m_ep
-        orm --> m_chk
-        orm --> m_inc
-        orm --> m_notif
-        m_ep --> sqlite
-        m_chk --> sqlite
-        m_inc --> sqlite
-        m_notif --> sqlite
-        alembic -->|"Schema Versioning"| sqlite
-    end
+    user -->|"Uses dashboard & API"| browser
+    browser -->|"Fetches HTML & /api/v1/* JSON"| api
+    browser -.->|"Loads Chart.js"| cdn
+    api <-->|"Lifespan start/stop &<br/>manual check triggers"| sched
+    api -->|"Reads/writes via SQLAlchemy 2.x"| db
+    sched -->|"Persists checks, incidents &<br/>notifications via SQLAlchemy 2.x"| db
+    sched -->|"Async GET streams<br/>(SSRF-validated)"| targets
+    alembic -->|"Applies versioned DDL"| db
 ```
 
-Source diagram: [`docs/architecture.mmd`](docs/architecture.mmd) · Detailed design notes: [`ARCHITECTURE.md`](ARCHITECTURE.md)
+Detailed Component, Monitoring Sequence, Incident Sequence, and Database ERD diagrams are documented in [`docs/architecture/README.md`](docs/architecture/README.md) and [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ### How Components Work Together
 
@@ -192,7 +155,7 @@ api-sentinel/
 │   ├── templates/               # Dark-themed Jinja2 HTML5 templates
 │   └── static/                  # CSS3 styles, Vanilla JS modules, SVG logo
 ├── docs/
-│   ├── architecture.mmd         # Mermaid architecture source
+│   ├── architecture/            # C4, sequence, and database ERD Mermaid diagrams
 │   └── screenshots/             # Application UI screenshots
 ├── migrations/                  # Alembic configuration & schema migrations
 ├── tests/

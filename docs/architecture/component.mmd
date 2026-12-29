@@ -1,0 +1,47 @@
+flowchart TB
+    subgraph Presentation["Presentation & Routing"]
+        pages["Page Routes<br/>(app/api/routes/pages.py)"]
+        rest["REST API Routes<br/>(/api/v1/*)"]
+        schemas["Pydantic v2 Schemas<br/>(app/schemas/)"]
+        deps["Dependencies<br/>(get_db)"]
+        errors["Exception Handlers<br/>(app/core/exceptions.py)"]
+    end
+
+    subgraph Services["Business Logic Layer"]
+        ep_svc["Endpoint Service<br/>(endpoint_service.py)"]
+        inc_svc["Incident Service<br/>(incident_service.py)"]
+        an_svc["Analytics Service<br/>(analytics_service.py)"]
+        notif_svc["Notification Service<br/>(notification_service.py)"]
+    end
+
+    subgraph Monitoring["Monitoring & Security"]
+        sched["MonitoringScheduler<br/>(scheduler.py)"]
+        checker["Async HTTPX Checker<br/>(checker.py)"]
+        ssrf["SSRF Security Validator<br/>(security.py)"]
+    end
+
+    subgraph Data["Persistence Layer"]
+        orm["SQLAlchemy 2.x SessionLocal<br/>(MonitoredEndpoint, CheckResult,<br/>Incident, Notification)"]
+    end
+
+    rest --> schemas
+    rest --> deps
+    rest --> errors
+    rest --> ep_svc
+    rest --> inc_svc
+    rest --> an_svc
+    rest --> notif_svc
+    rest -->|"Manual check"| sched
+
+    ep_svc --> ssrf
+    inc_svc --> notif_svc
+
+    sched --> checker
+    checker --> ssrf
+    sched --> inc_svc
+
+    ep_svc --> orm
+    inc_svc --> orm
+    an_svc --> orm
+    notif_svc --> orm
+    deps --> orm
