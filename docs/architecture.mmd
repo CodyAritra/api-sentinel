@@ -1,0 +1,75 @@
+flowchart TB
+    subgraph Presentation["Presentation Layer"]
+        browser["Web Browser"]
+        jinja["Jinja2 Templates (HTML5 / CSS3)"]
+        js["Vanilla JS Modules & Chart.js"]
+        browser -->|"GET HTML Pages"| jinja
+        browser -->|"Fetch JSON & Render Charts"| js
+    end
+
+    subgraph Application["Application Layer (FastAPI)"]
+        fastapi["FastAPI App & Lifespan (app/main.py)"]
+        pages["Page Routes (pages.py)"]
+        api_routes["REST API Routes (/api/v1/*)"]
+        deps["Dependencies (get_db)"]
+        schemas["Pydantic v2 Schemas"]
+        fastapi --> pages
+        fastapi --> api_routes
+        pages --> jinja
+        js -->|"HTTP / JSON"| api_routes
+        api_routes --> schemas
+        api_routes --> deps
+    end
+
+    subgraph Business["Business Logic Layer (Services)"]
+        ep_svc["Endpoint Service"]
+        inc_svc["Incident Service"]
+        an_svc["Analytics Service"]
+        notif_svc["Notification Service"]
+        api_routes --> ep_svc
+        api_routes --> inc_svc
+        api_routes --> an_svc
+        api_routes --> notif_svc
+        inc_svc --> notif_svc
+    end
+
+    subgraph Monitoring["Monitoring Layer"]
+        sched["APScheduler (AsyncIOScheduler)"]
+        guard["Overlap Guard & asyncio.Semaphore"]
+        checker["Async HTTPX Checker (GET, no redirects)"]
+        ssrf["SSRF Security Validator (URL / IP / DNS)"]
+        ext["External HTTP/HTTPS Endpoints"]
+        fastapi -->|"Startup / Shutdown"| sched
+        api_routes -->|"Manual Check Trigger"| sched
+        sched --> guard
+        guard --> checker
+        ep_svc -->|"Validate URL on Create/Update"| ssrf
+        checker -->|"Pre-check DNS Revalidation"| ssrf
+        checker -->|"HTTP GET Stream"| ext
+        checker -->|"Record Outcome"| inc_svc
+    end
+
+    subgraph Data["Data Layer"]
+        orm["SQLAlchemy 2.x ORM & SessionLocal"]
+        m_ep["MonitoredEndpoint"]
+        m_chk["CheckResult"]
+        m_inc["Incident"]
+        m_notif["Notification"]
+        alembic["Alembic Migrations"]
+        sqlite[("SQLite Database (WAL + FK PRAGMAs)")]
+        deps --> orm
+        ep_svc --> orm
+        inc_svc --> orm
+        an_svc --> orm
+        notif_svc --> orm
+        sched --> orm
+        orm --> m_ep
+        orm --> m_chk
+        orm --> m_inc
+        orm --> m_notif
+        m_ep --> sqlite
+        m_chk --> sqlite
+        m_inc --> sqlite
+        m_notif --> sqlite
+        alembic -->|"Schema Versioning"| sqlite
+    end

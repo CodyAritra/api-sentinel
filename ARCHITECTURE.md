@@ -1,52 +1,96 @@
-# API Sentinel — Architecture & Security Notes
+# API Sentinel — Architecture & Engineering Design
 
-## 1. Layered Modular Architecture
+## 1. Overall Architecture
 
-```
-app/
-├── main.py                  # FastAPI factory, lifespan (APScheduler start/stop), static/router mounts
-├── config.py                # Pydantic Settings (.env)
-├── dependencies.py          # Request-scoped DB session dependency
-├── core/
-│   ├── logging.py           # Structured stdout logging
-│   ├── exceptions.py        # Domain exceptions + unified JSON error handlers
-│   └── security.py          # SSRF URL/IP/DNS validation & error sanitization
-├── database/
-│   ├── base.py              # DeclarativeBase + UTCDateTime TypeDecorator
-│   └── session.py           # Engine builder (SQLite WAL + FK PRAGMAs / Postgres-ready)
-├── models/                  # SQLAlchemy 2.x ORM models (MonitoredEndpoint, CheckResult, Incident, Notification)
-├── schemas/                 # Pydantic v2 request/response schemas
-├── services/                # Business logic (endpoint CRUD, incident lifecycle, notifications, analytics)
-├── monitoring/
-│   ├── checker.py           # Async HTTPX GET checker (no redirects, streaming, bounded timeout)
-│   └── scheduler.py         # APScheduler AsyncIOScheduler + per-endpoint overlap guard + Semaphore
-├── api/routes/              # REST API (/api/v1/*) + Jinja2 HTML page routes
-├── templates/               # Dark SaaS Jinja2 templates
-└── static/                  # CSS, Vanilla JS modules, SVG assets
+API Sentinel v1 is structured as a layered, single-process FastAPI application designed for clarity, testability, and clean separation of concerns:
+
+```mermaid
+flowchart LR
+    UI["Jinja2 + Vanilla JS + Chart.js"] --> API["FastAPI REST & Page Routes"]
+    API --> SVC["Domain Services"]
+    SVC --> ORM["SQLAlchemy 2.x ORM"]
+    ORM --> DB[("SQLite (WAL + FK)")]
+    SCHED["APScheduler + HTTPX Checker"] --> SSRF["SSRF Security Validator"]
+    SCHED --> SVC
 ```
 
-## 2. Database Schema & Migrations
+- **Presentation Layer (`app/templates/`, `app/static/`)**: Server-rendered Jinja2 HTML5 shell with dark-themed CSS3 and modular Vanilla JavaScript that fetches live JSON from `/api/v1/*` and renders Chart.js visualizations.
+- **Application Layer (`app/main.py`, `app/api/routes/`, `app/schemas/`, `app/dependencies.py`)**: FastAPI app factory, lifespan management for the background scheduler, Pydantic v2 request/response validation, and unified JSON exception handlers (`app/core/exceptions.py`).
+- **Business Logic Layer (`app/services/`)**: Encapsulates endpoint CRUD, incident state transitions, notification creation, and window-based analytics.
+- **Monitoring Layer (`app/monitoring/`, `app/core/security.py`)**: Periodic and on-demand asynchronous HTTPX health checking guarded by SSRF validation, concurrency limits, and per-endpoint overlap locks.
+- **Data Layer (`app/database/`, `app/models/`, `migrations/`)**: SQLAlchemy 2.x ORM models, UTC-normalized timestamps, and explicit Alembic schema migrations.
 
-- Managed explicitly via **Alembic** (`migrations/`). Application startup does **not** run `Base.metadata.create_all()`.
-- Foreign keys are enforced in SQLite via `PRAGMA foreign_keys=ON;` on every connection, alongside `PRAGMA journal_mode=WAL;` and `PRAGMA busy_timeout=5000;` to minimize lock contention.
-- `UTCDateTime` normalizes all timestamps to timezone-aware UTC across both SQLite and PostgreSQL.
+---
 
-## 3. Monitoring & Incident Lifecycle
+## 2. Component Responsibilities
 
-1. `MonitoringScheduler` ticks every `SCHEDULER_TICK_SECONDS` (default `10s`) and selects active endpoints whose `check_interval` (default `60s`) has elapsed.
-2. An in-memory `_in_flight_ids` set guarded by an `asyncio.Lock` prevents overlapping checks for the same endpoint.
-3. Concurrency is bounded by `asyncio.Semaphore(MAX_CONCURRENT_CHECKS)` (default `10`).
-4. `perform_http_check()` revalidates the target URL and DNS resolution, issues a `GET` request with `follow_redirects=False` and `stream()`, records status code and latency, and closes the stream without downloading the full response body.
-5. `record_check_outcome()` persists the `CheckResult`, updates endpoint status (`operational`, `degraded`, `unavailable`), opens an `Incident` + `Notification` at 3 consecutive failures (without duplicating active incidents), and resolves the active `Incident` + emits a recovery `Notification` on the first subsequent success.
+| Component | Module(s) | Responsibility |
+| :--- | :--- | :--- |
+| App Factory & Lifespan | `app/main.py` | Mounts static files/routers, registers error handlers, starts/stops `MonitoringScheduler`. |
+| Configuration | `app/config.py` | Loads `.env` via `pydantic-settings` with typed bounds for intervals, timeouts, and concurrency. |
+| SSRF Security | `app/core/security.py` | Validates URL schemes/hosts, blocks private/reserved IPs, resolves DNS, sanitizes errors. |
+| Database Engine | `app/database/session.py`, `base.py` | Configures SQLite PRAGMAs (`foreign_keys=ON`, `WAL`, `busy_timeout=5000`) and `UTCDateTime`. |
+| Endpoint Service | `app/services/endpoint_service.py` | CRUD, URL normalization, duplicate URL detection (`409`), paginated check history. |
+| Incident Service | `app/services/incident_service.py` | Persists `CheckResult`, updates endpoint status, opens/resolves `Incident` rows, triggers notifications. |
+| Analytics Service | `app/services/analytics_service.py` | Computes overview KPIs, uptime %, latency averages, and recovery durations over `24h`/`7d`/`30d`. |
+| Notification Service | `app/services/notification_service.py` | Persists and lists notifications; toggles `is_read`. |
+| HTTPX Checker | `app/monitoring/checker.py` | Executes non-redirecting `GET` streams, measures latency, classifies errors. |
+| Scheduler | `app/monitoring/scheduler.py` | Runs `AsyncIOScheduler`, selects due endpoints, enforces `asyncio.Semaphore` & overlap lock. |
 
-### Analytics & Response-Time Calculation Consistency
+---
 
-- **Uptime %:** `round((successful_checks / total_checks) * 100, 2)` within the requested window (`24h`, `7d`, `30d`). Only checks with `is_success = True` count as successful; HTTP 4xx/5xx, timeouts, connection errors, DNS failures, and SSRF blocks are excluded from uptime. When `total_checks == 0`, uptime is `null` (never fabricated as `100%`).
-- **Average Response Time (`avg_response_time_ms`):** Arithmetic mean of all non-null `CheckResult.response_time_ms` values in the requested window (rounded to 2 decimal places). This includes both successful HTTP responses and failed/timed-out requests that produced a measured elapsed duration, so latency spikes during outages remain visible across `/analytics/overview`, `/analytics/uptime`, and `/analytics/response-times`.
+## 3. Database Relationships
 
-## 4. Known Limitations (Version 1)
+All tables use integer primary keys, UTC-aware timestamps (`UTCDateTime`), and `ON DELETE CASCADE` foreign keys:
 
-- **Single-Process Scheduler:** Overlap locking (`_in_flight_ids`) and APScheduler run in-process. Running multiple Uvicorn workers (`--workers > 1`) would create duplicate schedulers; v1 must run as a single worker process.
-- **SQLite Concurrency:** SQLite uses file-level write locking. While WAL mode and short transactions handle local monitoring well, high-frequency multi-endpoint workloads should migrate to PostgreSQL using the existing `DATABASE_URL` and `psycopg[binary]` driver.
-- **DNS Rebinding TOCTOU Window:** `validate_target_url()` resolves and validates DNS immediately before `httpx.AsyncClient.stream()`, which mitigates SSRF against internal IPs. However, because `httpx` performs its own socket connection by hostname, a narrow time-of-check to time-of-use (TOCTOU) window exists for rapid DNS rebinding. Full mitigation in a future version requires pinning the validated IP at the transport layer with custom SNI and `Host` header handling.
-- **Authentication:** Version 1 is bound to `127.0.0.1` for local development and does not include user authentication or RBAC.
+- **`monitored_endpoints` (1) → (N) `check_results`**: Stores every health check (`is_success`, `status_code`, `response_time_ms`, `error_type`, `error_message`, `checked_at`). Indexed on `(endpoint_id, checked_at)`.
+- **`monitored_endpoints` (1) → (N) `incidents`**: Tracks outage intervals (`status`: `active` | `resolved`, `failure_count`, `summary`, `started_at`, `resolved_at`). Indexed on `(endpoint_id, status)`.
+- **`monitored_endpoints` (1) → (N) `notifications`** and **`incidents` (1) → (N) `notifications`**: Records `incident_opened` and `incident_resolved` events with `is_read` state.
+
+Schema changes are managed strictly through **Alembic** (`alembic upgrade head`); application startup never runs `Base.metadata.create_all()`.
+
+---
+
+## 4. Monitoring & Scheduling Lifecycle
+
+1. **Startup**: FastAPI `lifespan` starts a single `AsyncIOScheduler` instance (`id="api_sentinel_due_checks"`, `max_instances=1`, `coalesce=True`).
+2. **Due Selection**: Every `scheduler_tick_seconds` (default `10s`), `run_due_checks()` queries active endpoints where `last_checked_at` is `None` or `(now - last_checked_at) >= check_interval`.
+3. **Overlap Prevention**: `check_endpoint_by_id()` checks an in-memory `_in_flight_ids` set guarded by `asyncio.Lock`. If a scheduled or manual check is already running for that `endpoint_id`, the duplicate call is skipped (manual API returns `409 Conflict`).
+4. **Bounded Concurrency**: In-flight HTTPX requests are bounded by `asyncio.Semaphore(max_concurrent_checks)` (default `10`).
+5. **Check Execution**: `perform_http_check()` revalidates DNS, opens `client.stream("GET", url, follow_redirects=False)`, reads `status_code` without buffering the response body, and records elapsed time via `time.perf_counter()`.
+
+---
+
+## 5. Incident Lifecycle
+
+- **Healthy (`200 <= status_code < 400`)**: Resets `consecutive_failures = 0`, sets endpoint status to `operational`. If an `active` incident exists, marks it `resolved`, sets `resolved_at`, and creates an `incident_resolved` notification.
+- **Failure (`>= 400`, timeout, connection/DNS error, or SSRF block)**: Increments `consecutive_failures`.
+  - Below threshold (`< 3`): sets endpoint status to `degraded`.
+  - Reaches threshold (`>= 3`) with no active incident: sets endpoint status to `unavailable`, creates one `active` `Incident`, and creates an `incident_opened` notification.
+  - Subsequent failures while an active incident exists: increments `Incident.failure_count` without creating duplicate active incidents.
+
+---
+
+## 6. Analytics & Response-Time Calculation Consistency
+
+- **Uptime %**: `round((successful_checks / total_checks) * 100, 2)` within the requested window (`24h`, `7d`, `30d`). Only checks with `is_success = True` count as successful. When `total_checks == 0`, uptime is `null` (never fabricated as `100%`).
+- **Average Response Time (`avg_response_time_ms`)**: Arithmetic mean of all non-null `CheckResult.response_time_ms` values in the window (rounded to 2 decimal places). Both successful responses and failed/timed-out requests with measured elapsed durations are included so latency spikes during outages remain visible across `/analytics/overview`, `/analytics/uptime`, and `/analytics/response-times`.
+
+---
+
+## 7. Security Implementation
+
+- **SSRF Controls (`app/core/security.py`)**:
+  - Allows `http` and `https` schemes only; rejects embedded `user:pass@` URLs.
+  - Rejects `localhost`, `.localhost`, loopback, private, link-local, CGNAT (`100.64.0.0/10`), multicast, unspecified, and reserved IP ranges.
+  - Resolves hostnames via `socket.getaddrinfo` and verifies every returned IP is globally routable.
+- **HTTP Client Hardening**: Disables redirects (`follow_redirects=False`), avoids downloading response bodies, enforces per-endpoint timeouts, and truncates/sanitizes error messages before persistence.
+
+---
+
+## 8. Key Engineering Decisions & Known Limitations (Version 1)
+
+- **Single-Process Scheduler**: `APScheduler` and `_in_flight_ids` live in-process. Multi-worker deployments (`--workers > 1`) would duplicate scheduled jobs; v1 is intended to run as a single process.
+- **SQLite with PostgreSQL Portability**: SQLite WAL mode enables concurrent reads during writes for local development, while `UTCDateTime` and `psycopg[binary]` keep the codebase portable to PostgreSQL via `DATABASE_URL`.
+- **DNS Rebinding TOCTOU Window**: Pre-request DNS validation mitigates SSRF against internal IPs, but because `httpx` performs its own socket connection by hostname, a narrow TOCTOU window remains for rapid DNS rebinding. Transport-level IP pinning with custom SNI/`Host` handling is planned for a future version.
+- **No Authentication**: Version 1 binds to `127.0.0.1` for local use and omits user authentication/RBAC.
