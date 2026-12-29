@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+  <select id="analytics-window" aria-label="Analytics window">
+    <option value="24" selected>Last 24 Hours</option>
+    <option value="168">Last 7 Days</option>
+    <option value="720">Last 30 Days</option>
+  </select>
+  <button id="refresh-analytics-btn" class="btn">Refresh</button>
+{% endblock %}
+
+{% block content %}
+  <section class="grid-kpi">
+    <div class="card">
+      <div class="kpi-label">Aggregate Uptime</div>
+      <div class="kpi-value" id="an-uptime">—</div>
+      <div class="kpi-sub">Based on real CheckResults</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Total Checks</div>
+      <div class="kpi-value" id="an-total-checks">—</div>
+      <div class="kpi-sub" id="an-total-failures">Failures: —</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Avg Response Time</div>
+      <div class="kpi-value" id="an-avg-latency">—</div>
+      <div class="kpi-sub">Across successful &amp; timed responses</div>
+    </div>
+  </section>
+
+  <section class="grid-charts">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Historical Response-Time Trend</h2>
+      </div>
+      <div id="an-trend-empty" class="empty-state" style="display:none;">
+        No check history available for the selected window.
+      </div>
+      <div class="chart-box" id="an-trend-wrap">
+        <canvas id="analyticsTrendChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Uptime by Endpoint (%)</h2>
+      </div>
+      <div id="an-uptime-empty" class="empty-state" style="display:none;">
+        No endpoint check data available.
+      </div>
+      <div class="chart-box" id="an-uptime-wrap">
+        <canvas id="analyticsUptimeChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Endpoint Reliability Breakdown</h2>
+    </div>
+    <div id="an-table-container" class="loading-state">Loading analytics...</div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/js/analytics.js"></script>
+{% endblock %}

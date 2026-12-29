@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+  <select id="notifications-filter" aria-label="Filter notifications">
+    <option value="">All</option>
+    <option value="false">Unread Only</option>
+    <option value="true">Read Only</option>
+  </select>
+  <button id="refresh-notifications-btn" class="btn">Refresh</button>
+{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Incident &amp; Recovery Notifications</h2>
+      <span id="notifications-total-badge" class="badge badge-info">0</span>
+    </div>
+    <div id="notifications-container" class="loading-state">Loading notifications...</div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/js/notifications.js"></script>
+{% endblock %}

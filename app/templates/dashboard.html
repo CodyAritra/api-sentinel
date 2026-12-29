@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+  <select id="dashboard-window" aria-label="Time window">
+    <option value="24" selected>Last 24 Hours</option>
+    <option value="168">Last 7 Days</option>
+    <option value="720">Last 30 Days</option>
+  </select>
+  <button id="refresh-dashboard-btn" class="btn">Refresh</button>
+  <a href="/endpoints" class="btn btn-primary">Manage Endpoints</a>
+{% endblock %}
+
+{% block content %}
+  <section id="dashboard-error" class="error-state" style="display:none;"></section>
+
+  <section class="grid-kpi" id="kpi-grid">
+    <div class="card">
+      <div class="kpi-label">Total Endpoints</div>
+      <div class="kpi-value" id="kpi-total-endpoints">—</div>
+      <div class="kpi-sub" id="kpi-active-endpoints">Active: —</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Operational</div>
+      <div class="kpi-value" id="kpi-operational">—</div>
+      <div class="kpi-sub" id="kpi-unavailable">Unavailable: —</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Overall Uptime</div>
+      <div class="kpi-value" id="kpi-uptime">—</div>
+      <div class="kpi-sub" id="kpi-checks-count">Checks: —</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Avg Response Time</div>
+      <div class="kpi-value" id="kpi-latency">—</div>
+      <div class="kpi-sub">Measured HTTPX latency</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Active Incidents</div>
+      <div class="kpi-value" id="kpi-active-incidents">—</div>
+      <div class="kpi-sub" id="kpi-resolved-incidents">Resolved: —</div>
+    </div>
+  </section>
+
+  <section class="grid-charts">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Response-Time History</h2>
+        <span class="kpi-sub" id="latency-chart-subtitle">Loading...</span>
+      </div>
+      <div id="latency-chart-empty" class="empty-state" style="display:none;">
+        No monitoring checks recorded yet. Add an endpoint or trigger a manual check.
+      </div>
+      <div class="chart-box" id="latency-chart-wrap">
+        <canvas id="latencyChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Endpoint Availability</h2>
+      </div>
+      <div id="availability-chart-empty" class="empty-state" style="display:none;">
+        No endpoints registered yet.
+      </div>
+      <div class="chart-box" id="availability-chart-wrap">
+        <canvas id="availabilityChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-two">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent Incidents</h2>
+        <a href="/incidents" class="btn btn-sm">View All</a>
+      </div>
+      <div id="recent-incidents-body" class="loading-state">Loading incidents...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent Monitoring Activity</h2>
+        <a href="/endpoints" class="btn btn-sm">View Endpoints</a>
+      </div>
+      <div id="recent-activity-body" class="loading-state">Loading activity...</div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/js/dashboard.js"></script>
+{% endblock %}

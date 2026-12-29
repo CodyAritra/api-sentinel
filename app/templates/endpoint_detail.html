@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+  <a href="/endpoints" class="btn">Back to Endpoints</a>
+  <button id="detail-run-check-btn" class="btn btn-primary">Run Check Now</button>
+  <button id="detail-toggle-active-btn" class="btn">Pause</button>
+{% endblock %}
+
+{% block content %}
+  <div id="detail-root" data-endpoint-id="{{ endpoint_id }}">
+    <section id="detail-summary-card" class="card">
+      <div class="loading-state">Loading endpoint details...</div>
+    </section>
+
+    <section class="card" style="margin-top:16px;">
+      <div class="card-header">
+        <h2 class="card-title">Response-Time Trend</h2>
+        <select id="detail-window" aria-label="Time window">
+          <option value="24" selected>Last 24 Hours</option>
+          <option value="168">Last 7 Days</option>
+          <option value="720">Last 30 Days</option>
+        </select>
+      </div>
+      <div id="detail-chart-empty" class="empty-state" style="display:none;">
+        No checks recorded in this window.
+      </div>
+      <div class="chart-box" id="detail-chart-wrap">
+        <canvas id="detailLatencyChart"></canvas>
+      </div>
+    </section>
+
+    <section class="grid-two" style="margin-top:16px;">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Recent Check Results</h2>
+        </div>
+        <div id="detail-checks-container" class="loading-state">Loading check history...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Endpoint Incidents</h2>
+        </div>
+        <div id="detail-incidents-container" class="loading-state">Loading incidents...</div>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/js/endpoint_detail.js"></script>
+{% endblock %}

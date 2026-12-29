@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+  <button id="reload-incidents-btn" class="btn">Refresh</button>
+{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Active Incidents</h2>
+      <span id="active-incidents-count" class="badge badge-active">0</span>
+    </div>
+    <div id="active-incidents-container" class="loading-state">Loading active incidents...</div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Resolved Incidents</h2>
+      <span id="resolved-incidents-count" class="badge badge-resolved">0</span>
+    </div>
+    <div id="resolved-incidents-container" class="loading-state">Loading resolved incidents...</div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/js/incidents.js"></script>
+{% endblock %}

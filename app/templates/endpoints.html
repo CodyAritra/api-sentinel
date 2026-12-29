@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+  <button id="open-create-modal-btn" class="btn btn-primary">+ Register Endpoint</button>
+{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Registered Endpoints</h2>
+      <div style="display:flex; gap:8px;">
+        <select id="filter-endpoint-status" aria-label="Filter by status">
+          <option value="">All Statuses</option>
+          <option value="operational">Operational</option>
+          <option value="degraded">Degraded</option>
+          <option value="unavailable">Unavailable</option>
+          <option value="unknown">Unknown</option>
+        </select>
+        <button id="reload-endpoints-btn" class="btn btn-sm">Reload</button>
+      </div>
+    </div>
+    <div id="endpoints-table-container" class="loading-state">Loading endpoints...</div>
+  </section>
+
+  <div id="endpoint-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="card-header">
+        <h2 class="card-title" id="endpoint-modal-title">Register Endpoint</h2>
+        <button id="close-endpoint-modal-btn" class="btn btn-sm">Close</button>
+      </div>
+      <form id="endpoint-form">
+        <input type="hidden" id="endpoint-id-input" />
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="endpoint-name">Name</label>
+            <input id="endpoint-name" type="text" required maxlength="120" placeholder="e.g. GitHub Public API" />
+          </div>
+          <div class="form-field full">
+            <label for="endpoint-url">URL (HTTP or HTTPS public endpoint)</label>
+            <input id="endpoint-url" type="url" required maxlength="2048" placeholder="https://api.github.com" />
+          </div>
+          <div class="form-field full">
+            <label for="endpoint-description">Description (optional)</label>
+            <textarea id="endpoint-description" rows="2" maxlength="1000" placeholder="Purpose or owner notes"></textarea>
+          </div>
+          <div class="form-field">
+            <label for="endpoint-interval">Check Interval (seconds, min 10)</label>
+            <input id="endpoint-interval" type="number" min="10" max="86400" value="60" required />
+          </div>
+          <div class="form-field">
+            <label for="endpoint-timeout">Timeout (seconds, 1–60)</label>
+            <input id="endpoint-timeout" type="number" min="1" max="60" step="0.5" value="10" required />
+          </div>
+          <div class="form-field full" style="flex-direction:row; align-items:center; gap:8px;">
+            <input id="endpoint-active" type="checkbox" checked style="width:auto;" />
+            <label for="endpoint-active" style="margin:0;">Enable automatic monitoring</label>
+          </div>
+        </div>
+        <div id="endpoint-form-error" class="error-state" style="display:none; margin-top:12px;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+          <button type="button" id="cancel-endpoint-modal-btn" class="btn">Cancel</button>
+          <button type="submit" id="save-endpoint-btn" class="btn btn-primary">Save Endpoint</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/js/endpoints.js"></script>
+{% endblock %}

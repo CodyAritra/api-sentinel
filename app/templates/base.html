@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title }} — API Sentinel</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/sentinel-logo.svg" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="/static/images/sentinel-logo.svg" alt="API Sentinel logo" />
+        <div>
+          <span class="brand-title">API Sentinel</span>
+          <span class="brand-sub">Monitoring &amp; Incidents</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="/" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+          <span>Overview</span>
+        </a>
+        <a href="/endpoints" class="nav-link {% if active_page == 'endpoints' %}active{% endif %}">
+          <span>Endpoints</span>
+        </a>
+        <a href="/incidents" class="nav-link {% if active_page == 'incidents' %}active{% endif %}">
+          <span>Incidents</span>
+        </a>
+        <a href="/analytics" class="nav-link {% if active_page == 'analytics' %}active{% endif %}">
+          <span>Analytics</span>
+        </a>
+        <a href="/notifications" class="nav-link {% if active_page == 'notifications' %}active{% endif %}">
+          <span>Notifications</span>
+          <span id="unread-nav-badge" class="nav-badge hidden">0</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div><strong>Local Engine</strong></div>
+        <div>Single-process APScheduler</div>
+        <div class="mono" style="margin-top:4px;"><a href="/docs" target="_blank">OpenAPI Docs</a></div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">{{ page_title }}</h1>
+        <div class="topbar-actions">
+          {% block topbar_actions %}{% endblock %}
+        </div>
+      </header>
+
+      <main class="content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/js/api.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
