@@ -1,9 +1,0 @@
-flowchart LR
-    user["Developer / Operator<br/>(Local User)"]
-    sentinel["API Sentinel<br/>(FastAPI + APScheduler + SQLite)<br/>127.0.0.1:8000"]
-    targets["External Target APIs & Websites<br/>(Public HTTP/HTTPS Endpoints)"]
-    cdn["Chart.js CDN<br/>(cdn.jsdelivr.net)"]
-
-    user -->|"Registers endpoints, inspects<br/>incidents & analytics (HTTP/UI)"| sentinel
-    sentinel -->|"Sends non-redirecting GET<br/>health checks (HTTP/HTTPS)"| targets
-    user -->|"Loads Chart.js script<br/>in browser (HTTPS)"| cdn

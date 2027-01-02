@@ -1,46 +1,20 @@
-<mxfile host="localhost">
-  <diagram id="q2cbb012-6rns" name="Page-1">
-    <mxGraphModel dx="1223" dy="552" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-        <mxCell id="2" parent="1" style="swimlane;fontStyle=1;align=center;startSize=28;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=0;whiteSpace=wrap;html=1;" value="monitored_endpoints" vertex="1">
-          <mxGeometry height="265" width="250" x="30" y="30" as="geometry" />
-        </mxCell>
-        <mxCell id="3" parent="2" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;whiteSpace=wrap;html=1;" value="&lt;b&gt;PK&lt;/b&gt; id : INTEGER&lt;br&gt;name : VARCHAR(120)&lt;br&gt;&lt;b&gt;UK&lt;/b&gt; url : VARCHAR(2048)&lt;br&gt;description : TEXT (null)&lt;br&gt;check_interval : INTEGER (&amp;gt;=10)&lt;br&gt;timeout_seconds : FLOAT (&amp;gt;=1.0)&lt;br&gt;is_active : BOOLEAN&lt;br&gt;status : VARCHAR(20)&lt;br&gt;consecutive_failures : INTEGER&lt;br&gt;last_checked_at : DATETIME (UTC)&lt;br&gt;created_at : DATETIME (UTC)&lt;br&gt;updated_at : DATETIME (UTC)" vertex="1">
-          <mxGeometry height="237" width="250" y="28" as="geometry" />
-        </mxCell>
-        <mxCell id="4" parent="1" style="swimlane;fontStyle=1;align=center;startSize=28;rounded=0;fillColor=#d5e8d4;strokeColor=#82b366;whiteSpace=wrap;html=1;" value="check_results" vertex="1">
-          <mxGeometry height="195" width="260" x="460" y="20" as="geometry" />
-        </mxCell>
-        <mxCell id="5" parent="4" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;whiteSpace=wrap;html=1;" value="&lt;b&gt;PK&lt;/b&gt; id : INTEGER&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; endpoint_id : INTEGER (CASCADE)&lt;br&gt;is_success : BOOLEAN&lt;br&gt;status_code : INTEGER (null)&lt;br&gt;response_time_ms : FLOAT (null)&lt;br&gt;error_type : VARCHAR(64, null)&lt;br&gt;error_message : TEXT (null)&lt;br&gt;checked_at : DATETIME (UTC)" vertex="1">
-          <mxGeometry height="167" width="260" y="28" as="geometry" />
-        </mxCell>
-        <mxCell id="6" parent="1" style="swimlane;fontStyle=1;align=center;startSize=28;rounded=0;fillColor=#f8cecc;strokeColor=#b85450;whiteSpace=wrap;html=1;" value="incidents" vertex="1">
-          <mxGeometry height="175" width="260" x="460" y="250" as="geometry" />
-        </mxCell>
-        <mxCell id="7" parent="6" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;whiteSpace=wrap;html=1;" value="&lt;b&gt;PK&lt;/b&gt; id : INTEGER&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; endpoint_id : INTEGER (CASCADE)&lt;br&gt;status : VARCHAR(20)&lt;br&gt;failure_count : INTEGER (&amp;gt;=1)&lt;br&gt;summary : TEXT&lt;br&gt;started_at : DATETIME (UTC)&lt;br&gt;resolved_at : DATETIME (UTC, null)" vertex="1">
-          <mxGeometry height="147" width="260" y="28" as="geometry" />
-        </mxCell>
-        <mxCell id="8" parent="1" style="swimlane;fontStyle=1;align=center;startSize=28;rounded=0;fillColor=#fff2cc;strokeColor=#d6b656;whiteSpace=wrap;html=1;" value="notifications" vertex="1">
-          <mxGeometry height="195" width="250" x="30" y="365" as="geometry" />
-        </mxCell>
-        <mxCell id="9" parent="8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;whiteSpace=wrap;html=1;" value="&lt;b&gt;PK&lt;/b&gt; id : INTEGER&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; endpoint_id : INTEGER (CASCADE)&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; incident_id : INTEGER (CASCADE, null)&lt;br&gt;event_type : VARCHAR(40)&lt;br&gt;title : VARCHAR(200)&lt;br&gt;message : TEXT&lt;br&gt;is_read : BOOLEAN&lt;br&gt;created_at : DATETIME (UTC)" vertex="1">
-          <mxGeometry height="167" width="250" y="28" as="geometry" />
-        </mxCell>
-        <mxCell id="20" edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;entryX=0;entryY=0.5;html=1;exitX=1;exitY=0.33019;exitDx=0;exitDy=0;" target="4" value="1 : N records">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="21" edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=1;exitY=0.75;entryX=0;entryY=0.4;html=1;" target="6" value="1 : N triggers">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="22" edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;" target="8" value="1 : N generates">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="23" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0;exitY=0.75;entryX=1;entryY=0.5;html=1;" target="8" value="1 : N produces">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-      </root>
-    </mxGraphModel>
-  </diagram>
-</mxfile>
+<mxfile host="app.diagrams.net"><diagram id="54albxi0-66zw" name="Page-1"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="2" value="API SENTINEL — DATABASE ENTITY RELATIONSHIP DIAGRAM (SQLITE)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0f172a;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="20" y="8" width="760" height="28" as="geometry"/></mxCell>
+
+<mxCell id="3" value="monitored_endpoints (Parent)" style="swimlane;fontStyle=1;align=center;startSize=28;rounded=0;fillColor=#f1f5f9;strokeColor=#1e3a5f;fontColor=#0f172a;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="20" y="48" width="285" height="268" as="geometry"/></mxCell>
+<mxCell id="4" value="&lt;b&gt;PK&lt;/b&gt; id : INTEGER (NOT NULL)&lt;br&gt;name : VARCHAR(120) (NOT NULL)&lt;br&gt;&lt;b&gt;UK&lt;/b&gt; url : VARCHAR(2048) (NOT NULL)&lt;br&gt;description : TEXT (NULL)&lt;br&gt;check_interval : INTEGER (NOT NULL, &amp;gt;=10)&lt;br&gt;timeout_seconds : FLOAT (NOT NULL, &amp;gt;=1.0)&lt;br&gt;is_active : BOOLEAN (NOT NULL)&lt;br&gt;status : VARCHAR(20) (NOT NULL)&lt;br&gt;consecutive_failures : INTEGER (NOT NULL)&lt;br&gt;last_checked_at : DATETIME UTC (NULL)&lt;br&gt;created_at : DATETIME UTC (NOT NULL)&lt;br&gt;updated_at : DATETIME UTC (NOT NULL)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;fontColor=#0f172a;whiteSpace=wrap;html=1;" vertex="1" parent="3"><mxGeometry x="0" y="28" width="285" height="240" as="geometry"/></mxCell>
+
+<mxCell id="5" value="check_results" style="swimlane;fontStyle=1;align=center;startSize=28;rounded=0;fillColor=#f0fdf4;strokeColor=#16a34a;fontColor=#14532d;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="480" y="48" width="295" height="195" as="geometry"/></mxCell>
+<mxCell id="6" value="&lt;b&gt;PK&lt;/b&gt; id : INTEGER (NOT NULL)&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; endpoint_id : INTEGER (NOT NULL, CASCADE)&lt;br&gt;is_success : BOOLEAN (NOT NULL)&lt;br&gt;status_code : INTEGER (NULL)&lt;br&gt;response_time_ms : FLOAT (NULL)&lt;br&gt;error_type : VARCHAR(64) (NULL)&lt;br&gt;error_message : TEXT (NULL)&lt;br&gt;checked_at : DATETIME UTC (NOT NULL)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;fontColor=#0f172a;whiteSpace=wrap;html=1;" vertex="1" parent="5"><mxGeometry x="0" y="28" width="295" height="167" as="geometry"/></mxCell>
+
+<mxCell id="7" value="incidents" style="swimlane;fontStyle=1;align=center;startSize=28;rounded=0;fillColor=#fef2f2;strokeColor=#dc2626;fontColor=#7f1d1d;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="480" y="275" width="295" height="178" as="geometry"/></mxCell>
+<mxCell id="8" value="&lt;b&gt;PK&lt;/b&gt; id : INTEGER (NOT NULL)&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; endpoint_id : INTEGER (NOT NULL, CASCADE)&lt;br&gt;status : VARCHAR(20) (NOT NULL)&lt;br&gt;failure_count : INTEGER (NOT NULL, &amp;gt;=1)&lt;br&gt;summary : TEXT (NOT NULL)&lt;br&gt;started_at : DATETIME UTC (NOT NULL)&lt;br&gt;resolved_at : DATETIME UTC (NULL)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;fontColor=#0f172a;whiteSpace=wrap;html=1;" vertex="1" parent="7"><mxGeometry x="0" y="28" width="295" height="150" as="geometry"/></mxCell>
+
+<mxCell id="9" value="notifications" style="swimlane;fontStyle=1;align=center;startSize=28;rounded=0;fillColor=#fffbeb;strokeColor=#d97706;fontColor=#78350f;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="20" y="382" width="285" height="195" as="geometry"/></mxCell>
+<mxCell id="10" value="&lt;b&gt;PK&lt;/b&gt; id : INTEGER (NOT NULL)&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; endpoint_id : INTEGER (NOT NULL, CASCADE)&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; incident_id : INTEGER (NULL, CASCADE)&lt;br&gt;event_type : VARCHAR(40) (NOT NULL)&lt;br&gt;title : VARCHAR(200) (NOT NULL)&lt;br&gt;message : TEXT (NOT NULL)&lt;br&gt;is_read : BOOLEAN (NOT NULL)&lt;br&gt;created_at : DATETIME UTC (NOT NULL)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;fontColor=#0f172a;whiteSpace=wrap;html=1;" vertex="1" parent="9"><mxGeometry x="0" y="28" width="285" height="167" as="geometry"/></mxCell>
+
+<mxCell id="11" value="&lt;b&gt;Constraints:&lt;/b&gt; PRAGMA foreign_keys=ON · WAL Mode · All FKs use ON DELETE CASCADE" style="rounded=1;fillColor=#f8fafc;strokeColor=#cbd5e1;fontSize=10;fontColor=#334155;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="480" y="505" width="295" height="48" as="geometry"/></mxCell>
+
+<mxCell id="20" value="1 : 0..* (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=1;exitY=0.25;entryX=0;entryY=0.5;html=1;" edge="1" parent="1" source="3" target="5"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="21" value="1 : 0..* (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=1;exitY=0.75;entryX=0;entryY=0.35;html=1;" edge="1" parent="1" source="3" target="7"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="22" value="1 : 0..* (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;" edge="1" parent="1" source="3" target="9"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="23" value="1 : 0..* (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0;exitY=0.75;entryX=1;entryY=0.5;html=1;" edge="1" parent="1" source="7" target="9"><mxGeometry relative="1" as="geometry"/></mxCell></root></mxGraphModel></diagram></mxfile>

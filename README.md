@@ -82,50 +82,13 @@ Tracks incident start and recovery notifications with filtering and read/unread 
 
 ## Architecture
 
-API Sentinel follows a layered C4 architecture separating presentation, HTTP routing, business logic, asynchronous monitoring, and SQLite persistence within a single-process FastAPI deployment.
+API Sentinel v1 is a single-process **FastAPI** application (`127.0.0.1:8000`) with an in-process **APScheduler** monitoring engine, internal **SSRF** security validation, and a **SQLite** database (`WAL` mode + `PRAGMA foreign_keys=ON`) managed via **Alembic**.
 
-### System Context (C4 Level 1)
+![API Sentinel System Context & Runtime Architecture](docs/architecture/drawio/api-sentinel-architecture.svg)
 
-```mermaid
-flowchart LR
-    user["Developer / Operator<br/>(Local User)"]
-    sentinel["API Sentinel<br/>(FastAPI + APScheduler + SQLite)<br/>127.0.0.1:8000"]
-    targets["External Target APIs & Websites<br/>(Public HTTP/HTTPS Endpoints)"]
-    cdn["Chart.js CDN<br/>(cdn.jsdelivr.net)"]
-
-    user -->|"Registers endpoints, inspects<br/>incidents & analytics (HTTP/UI)"| sentinel
-    sentinel -->|"Sends non-redirecting GET<br/>health checks (HTTP/HTTPS)"| targets
-    user -->|"Loads Chart.js script<br/>in browser (HTTPS)"| cdn
-```
-
-### Container Architecture (C4 Level 2)
-
-```mermaid
-flowchart TB
-    user["Developer / Operator"]
-
-    subgraph Boundary["API Sentinel Host (127.0.0.1, Single Process)"]
-        browser["Web Browser UI<br/>(Jinja2 HTML5, CSS3, Vanilla JS, Chart.js)"]
-        api["FastAPI Web & API Application<br/>(Uvicorn ASGI, Python 3.14)"]
-        sched["In-Process Monitoring Scheduler<br/>(APScheduler AsyncIOScheduler + HTTPX)"]
-        db[("SQLite Database<br/>(api_sentinel.db, WAL + FK PRAGMAs)")]
-        alembic["Alembic CLI<br/>(Schema Migrations)"]
-    end
-
-    targets["External HTTP/HTTPS Endpoints"]
-    cdn["Chart.js CDN"]
-
-    user -->|"Uses dashboard & API"| browser
-    browser -->|"Fetches HTML & /api/v1/* JSON"| api
-    browser -.->|"Loads Chart.js"| cdn
-    api <-->|"Lifespan start/stop &<br/>manual check triggers"| sched
-    api -->|"Reads/writes via SQLAlchemy 2.x"| db
-    sched -->|"Persists checks, incidents &<br/>notifications via SQLAlchemy 2.x"| db
-    sched -->|"Async GET streams<br/>(SSRF-validated)"| targets
-    alembic -->|"Applies versioned DDL"| db
-```
-
-Detailed Component, Monitoring Sequence, Incident Sequence, and Database ERD diagrams are documented in [`docs/architecture/README.md`](docs/architecture/README.md) and [`ARCHITECTURE.md`](ARCHITECTURE.md).
+- **Detailed Engineering Design:** [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- **Draw.io Diagram Gallery & Editable Sources:** [`docs/architecture/drawio/README.md`](docs/architecture/drawio/README.md) ([System Architecture](docs/architecture/drawio/api-sentinel-architecture.drawio) · [Monitoring & Incident Lifecycle](docs/architecture/drawio/monitoring-incident-lifecycle.drawio) · [Database ERD](docs/architecture/drawio/database-erd.drawio))
+- **Mermaid Technical Diagrams:** [`docs/architecture/README.md`](docs/architecture/README.md)
 
 ### How Components Work Together
 
@@ -184,7 +147,7 @@ api-sentinel/
 ### 1. Clone the Repository
 
 ```powershell
-git clone https://github.com/WuXingZuang/api-sentinel.git
+git clone https://github.com/CodyAritra/api-sentinel.git
 cd api-sentinel
 ```
 

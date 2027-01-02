@@ -1,70 +1,24 @@
-# API Sentinel — C4 Architecture Diagrams
+# API Sentinel — Technical Mermaid Diagrams
 
-This directory contains the C4 Model and behavioral architecture diagrams for **API Sentinel (Version 1)**, derived directly from the repository source code (`app/`, `migrations/`, `pyproject.toml`).
+This directory contains supplementary **Mermaid** diagrams that provide code-level and sequence-level detail beyond the primary Draw.io architecture suite in [`drawio/README.md`](drawio/README.md).
 
-> **Scope & Runtime Truth (Version 1):** Single-process FastAPI + Uvicorn application bound to `127.0.0.1:8000`, using an in-process `APScheduler` (`AsyncIOScheduler`), `httpx.AsyncClient`, and local **SQLite** (`api_sentinel.db`) managed via **Alembic**. No microservices, Redis, Celery, or PostgreSQL server are deployed in v1.
+> **Primary Architecture Diagrams (Draw.io & SVG):**
+> - [System Context & Runtime Architecture](drawio/api-sentinel-architecture.svg) ([`.drawio`](drawio/api-sentinel-architecture.drawio))
+> - [Monitoring & Incident Lifecycle](drawio/monitoring-incident-lifecycle.svg) ([`.drawio`](drawio/monitoring-incident-lifecycle.drawio))
+> - [Database Entity Relationship Diagram](drawio/database-erd.svg) ([`.drawio`](drawio/database-erd.drawio))
 
 ---
 
-## Diagram Index
+## Supplementary Mermaid Diagrams
 
-| Level / View | File | Purpose |
+| View | File | Purpose |
 | :--- | :--- | :--- |
-| **C4 Level 1 — System Context** | [`system-context.mmd`](system-context.mmd) | System boundaries, local operator, external targets, and Chart.js CDN |
-| **C4 Level 2 — Container** | [`container.mmd`](container.mmd) | Runnable units (Browser UI, FastAPI app, APScheduler, SQLite, Alembic) |
-| **C4 Level 3 — Component** | [`component.mmd`](component.mmd) | Internal FastAPI routes, domain services, monitoring engine, and ORM |
-| **Behavioral — Monitoring** | [`monitoring-sequence.mmd`](monitoring-sequence.mmd) | Scheduled/manual check flow, overlap lock, Semaphore, and SSRF validation |
-| **Behavioral — Incidents** | [`incident-sequence.mmd`](incident-sequence.mmd) | 3-failure threshold, duplicate prevention, recovery, and notifications |
-| **Data — Entity Relationship** | [`database-erd.mmd`](database-erd.mmd) | SQLite tables, columns, keys, and `ON DELETE CASCADE` relationships |
+| **Component Wiring** | [`component.mmd`](component.mmd) | Module-to-module dependencies across routes, services, monitoring, security, and SQLAlchemy ORM |
+| **Monitoring Sequence** | [`monitoring-sequence.mmd`](monitoring-sequence.mmd) | Participant-level async execution order, `_in_flight_ids` lock, `Semaphore`, DNS revalidation, and persistence |
 
 ---
 
-## 1. System Context Diagram (C4 Level 1)
-
-```mermaid
-flowchart LR
-    user["Developer / Operator<br/>(Local User)"]
-    sentinel["API Sentinel<br/>(FastAPI + APScheduler + SQLite)<br/>127.0.0.1:8000"]
-    targets["External Target APIs & Websites<br/>(Public HTTP/HTTPS Endpoints)"]
-    cdn["Chart.js CDN<br/>(cdn.jsdelivr.net)"]
-
-    user -->|"Registers endpoints, inspects<br/>incidents & analytics (HTTP/UI)"| sentinel
-    sentinel -->|"Sends non-redirecting GET<br/>health checks (HTTP/HTTPS)"| targets
-    user -->|"Loads Chart.js script<br/>in browser (HTTPS)"| cdn
-```
-
----
-
-## 2. Container Diagram (C4 Level 2)
-
-```mermaid
-flowchart TB
-    user["Developer / Operator"]
-
-    subgraph Boundary["API Sentinel Host (127.0.0.1, Single Process)"]
-        browser["Web Browser UI<br/>(Jinja2 HTML5, CSS3, Vanilla JS, Chart.js)"]
-        api["FastAPI Web & API Application<br/>(Uvicorn ASGI, Python 3.14)"]
-        sched["In-Process Monitoring Scheduler<br/>(APScheduler AsyncIOScheduler + HTTPX)"]
-        db[("SQLite Database<br/>(api_sentinel.db, WAL + FK PRAGMAs)")]
-        alembic["Alembic CLI<br/>(Schema Migrations)"]
-    end
-
-    targets["External HTTP/HTTPS Endpoints"]
-    cdn["Chart.js CDN"]
-
-    user -->|"Uses dashboard & API"| browser
-    browser -->|"Fetches HTML & /api/v1/* JSON"| api
-    browser -.->|"Loads Chart.js"| cdn
-    api <-->|"Lifespan start/stop &<br/>manual check triggers"| sched
-    api -->|"Reads/writes via SQLAlchemy 2.x"| db
-    sched -->|"Persists checks, incidents &<br/>notifications via SQLAlchemy 2.x"| db
-    sched -->|"Async GET streams<br/>(SSRF-validated)"| targets
-    alembic -->|"Applies versioned DDL"| db
-```
-
----
-
-## 3. Component Diagram (C4 Level 3)
+## 1. Component Diagram (Module Wiring)
 
 ```mermaid
 flowchart TB
@@ -118,7 +72,7 @@ flowchart TB
 
 ---
 
-## 4. Monitoring Workflow Sequence
+## 2. Monitoring Workflow Sequence
 
 ```mermaid
 sequenceDiagram
@@ -156,99 +110,4 @@ sequenceDiagram
             MS->>MS: Release _in_flight_ids lock
         end
     end
-```
-
----
-
-## 5. Incident Detection & Recovery Sequence
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant CHK as HTTPX Checker
-    participant INC as Incident Service
-    participant NOTIF as Notification Service
-    participant DB as SQLite (SQLAlchemy)
-
-    alt Consecutive Failures 1 & 2 (below threshold = 3)
-        CHK->>INC: record_check_outcome(is_success=False)
-        INC->>DB: Insert CheckResult & increment consecutive_failures
-        INC->>DB: Set endpoint.status = "degraded"
-    else 3rd Consecutive Failure (no active incident)
-        CHK->>INC: record_check_outcome(is_success=False)
-        INC->>DB: Insert CheckResult & set consecutive_failures = 3
-        INC->>DB: Set endpoint.status = "unavailable"
-        INC->>DB: Create Incident (status="active", failure_count=3)
-        INC->>NOTIF: create_notification(event="incident_opened")
-        NOTIF->>DB: Insert Notification (is_read=False)
-    else Subsequent Failure (active incident exists)
-        CHK->>INC: record_check_outcome(is_success=False)
-        INC->>DB: Insert CheckResult & increment Incident.failure_count
-    else Recovery Check (200 <= status_code < 400)
-        CHK->>INC: record_check_outcome(is_success=True, status_code=200)
-        INC->>DB: Insert CheckResult & reset consecutive_failures = 0
-        INC->>DB: Set endpoint.status = "operational"
-        INC->>DB: Update active Incident (status="resolved", resolved_at=now)
-        INC->>NOTIF: create_notification(event="incident_resolved")
-        NOTIF->>DB: Insert Notification (is_read=False)
-    end
-```
-
----
-
-## 6. Database Entity Relationship Diagram
-
-```mermaid
-erDiagram
-    MONITORED_ENDPOINTS {
-        int id PK
-        string name
-        string url UK
-        text description
-        int check_interval
-        float timeout_seconds
-        bool is_active
-        string status
-        int consecutive_failures
-        datetime last_checked_at
-        datetime created_at
-        datetime updated_at
-    }
-
-    CHECK_RESULTS {
-        int id PK
-        int endpoint_id FK
-        bool is_success
-        int status_code
-        float response_time_ms
-        string error_type
-        text error_message
-        datetime checked_at
-    }
-
-    INCIDENTS {
-        int id PK
-        int endpoint_id FK
-        string status
-        int failure_count
-        text summary
-        datetime started_at
-        datetime resolved_at
-    }
-
-    NOTIFICATIONS {
-        int id PK
-        int endpoint_id FK
-        int incident_id FK
-        string event_type
-        string title
-        text message
-        bool is_read
-        datetime created_at
-    }
-
-    MONITORED_ENDPOINTS ||--o{ CHECK_RESULTS : "records"
-    MONITORED_ENDPOINTS ||--o{ INCIDENTS : "triggers"
-    MONITORED_ENDPOINTS ||--o{ NOTIFICATIONS : "generates"
-    INCIDENTS ||--o{ NOTIFICATIONS : "produces"
 ```

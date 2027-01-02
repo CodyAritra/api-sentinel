@@ -1,76 +1,102 @@
 <mxfile host="localhost">
-  <diagram id="9x7dl2el-07gf" name="Page-1">
-    <mxGraphModel dx="1223" dy="552" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+  <diagram id="gueskyvt-kdz5" name="Page-1">
+    <mxGraphModel dx="2073" dy="552" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" parent="1" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;Developer / Operator&lt;/b&gt;&lt;br&gt;Local User" vertex="1">
-          <mxGeometry height="55" width="180" x="40" y="20" as="geometry" />
+        <mxCell id="2" parent="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0f172a;whiteSpace=wrap;html=1;" value="API SENTINEL — SYSTEM CONTEXT &amp;amp; RUNTIME ARCHITECTURE (VERSION 1)" vertex="1">
+          <mxGeometry height="28" width="760" x="20" y="8" as="geometry" />
         </mxCell>
-        <mxCell id="3" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;dashed=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;Chart.js CDN&lt;/b&gt;&lt;br&gt;cdn.jsdelivr.net" vertex="1">
-          <mxGeometry height="55" width="180" x="580" y="20" as="geometry" />
+        <mxCell id="3" parent="1" style="rounded=1;fillColor=#eff6ff;strokeColor=#3b82f6;fontColor=#1e3a8a;fontStyle=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;Developer / Operator&lt;/b&gt;&lt;br&gt;Local User (127.0.0.1)" vertex="1">
+          <mxGeometry height="54" width="180" x="25" y="52" as="geometry" />
         </mxCell>
-        <mxCell id="4" parent="1" style="swimlane;startSize=28;fillColor=#f8fafc;strokeColor=#475569;fontStyle=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;API Sentinel Host — 127.0.0.1:8000 (Single Process)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="450" width="510" x="40" y="110" as="geometry" />
+        <mxCell id="4" parent="1" style="swimlane;startSize=28;fillColor=#ffffff;strokeColor=#3b82f6;fontColor=#1e3a8a;fontStyle=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;Browser Environment&lt;/b&gt;" vertex="1">
+          <mxGeometry height="135" width="190" x="20" y="142" as="geometry" />
         </mxCell>
-        <mxCell id="5" parent="4" style="rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;whiteSpace=wrap;html=1;" value="&lt;b&gt;Web Browser UI&lt;/b&gt;&lt;br&gt;Jinja2 HTML5, CSS3,&lt;br&gt;Vanilla JS &amp;amp; Chart.js" vertex="1">
-          <mxGeometry height="75" width="200" x="20" y="45" as="geometry" />
+        <mxCell id="5" parent="4" style="rounded=1;fillColor=#eff6ff;strokeColor=#3b82f6;fontColor=#1e3a8a;whiteSpace=wrap;html=1;" value="&lt;b&gt;Browser UI&lt;/b&gt;&lt;br&gt;Jinja2 HTML5 &amp;amp; CSS3&lt;br&gt;Vanilla JS &amp;amp; Chart.js" vertex="1">
+          <mxGeometry height="80" width="160" x="15" y="38" as="geometry" />
         </mxCell>
-        <mxCell id="6" parent="4" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;whiteSpace=wrap;html=1;" value="&lt;b&gt;FastAPI Web &amp;amp; API App&lt;/b&gt;&lt;br&gt;Uvicorn ASGI (Python 3.14)&lt;br&gt;/api/v1/* &amp;amp; HTML Routes" vertex="1">
-          <mxGeometry height="75" width="210" x="280" y="45" as="geometry" />
+        <mxCell id="6" parent="1" style="rounded=1;fillColor=#f8fafc;strokeColor=#64748b;fontColor=#334155;dashed=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;Chart.js CDN&lt;/b&gt;&lt;br&gt;cdn.jsdelivr.net (HTTPS)" vertex="1">
+          <mxGeometry height="58" width="190" x="20" y="325" as="geometry" />
         </mxCell>
-        <mxCell id="7" parent="4" style="rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;whiteSpace=wrap;html=1;" value="&lt;b&gt;SSRF Security Validator&lt;/b&gt;&lt;br&gt;URL/IP/DNS Policy &amp;amp;&lt;br&gt;Error Sanitizer" vertex="1">
-          <mxGeometry height="75" width="200" x="20" y="185" as="geometry" />
+        <mxCell id="7" parent="1" style="swimlane;startSize=28;fillColor=#ffffff;strokeColor=#1e3a5f;strokeWidth=2;fontColor=#0f172a;fontStyle=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;FastAPI Server Process (Python 3.14 / Uvicorn)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="332" width="310" x="250" y="52" as="geometry" />
         </mxCell>
-        <mxCell id="8" parent="4" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;whiteSpace=wrap;html=1;" value="&lt;b&gt;Monitoring Scheduler&lt;/b&gt;&lt;br&gt;APScheduler (10s tick) +&lt;br&gt;HTTPX &amp;amp; Semaphore" vertex="1">
-          <mxGeometry height="75" width="210" x="280" y="185" as="geometry" />
+        <mxCell id="8" parent="7" style="rounded=1;fillColor=#f0fdf4;strokeColor=#16a34a;fontColor=#14532d;whiteSpace=wrap;html=1;" value="&lt;b&gt;FastAPI Application&lt;/b&gt;&lt;br&gt;/api/v1/* REST &amp;amp; HTML Routes&lt;br&gt;Pydantic v2 · Domain Services" vertex="1">
+          <mxGeometry height="70" width="270" x="20" y="42" as="geometry" />
         </mxCell>
-        <mxCell id="9" parent="4" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#dae8fc;strokeColor=#6c8ebf;whiteSpace=wrap;html=1;" value="&lt;b&gt;SQLite Database&lt;/b&gt;&lt;br&gt;api_sentinel.db&lt;br&gt;(WAL + FK PRAGMAs)" vertex="1">
-          <mxGeometry height="90" width="210" x="150" y="335" as="geometry" />
+        <mxCell id="9" parent="7" style="rounded=1;fillColor=#f0fdf4;strokeColor=#16a34a;fontColor=#14532d;whiteSpace=wrap;html=1;" value="&lt;b&gt;In-Process Monitoring Engine&lt;/b&gt;&lt;br&gt;APScheduler (AsyncIOScheduler, 10s tick)&lt;br&gt;HTTPX AsyncClient · Semaphore" vertex="1">
+          <mxGeometry height="74" width="270" x="20" y="138" as="geometry" />
         </mxCell>
-        <mxCell id="10" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;dashed=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;External Target APIs&lt;/b&gt;&lt;br&gt;Public HTTP/HTTPS Endpoints" vertex="1">
-          <mxGeometry height="70" width="180" x="580" y="295" as="geometry" />
+        <mxCell id="10" parent="7" style="rounded=1;fillColor=#fffbeb;strokeColor=#d97706;fontColor=#78350f;whiteSpace=wrap;html=1;" value="&lt;b&gt;SSRF &amp;amp; Security Module&lt;/b&gt;&lt;br&gt;URL/IP &amp;amp; DNS Validation · No Redirects&lt;br&gt;Streaming Body Guard · Error Sanitizer" vertex="1">
+          <mxGeometry height="74" width="270" x="20" y="238" as="geometry" />
         </mxCell>
-        <mxCell id="11" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;dashed=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;Alembic CLI&lt;/b&gt;&lt;br&gt;Schema Migrations (migrations/)" vertex="1">
-          <mxGeometry height="65" width="180" x="580" y="455" as="geometry" />
+        <mxCell id="11" parent="1" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f1f5f9;strokeColor=#475569;fontColor=#0f172a;whiteSpace=wrap;html=1;" value="&lt;b&gt;SQLite Database (api_sentinel.db)&lt;/b&gt;&lt;br&gt;SQLAlchemy 2.x ORM&lt;br&gt;WAL Mode · Foreign-Key PRAGMAs" vertex="1">
+          <mxGeometry height="108" width="280" x="265" y="430" as="geometry" />
         </mxCell>
-        <mxCell id="20" edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;exitX=0.5;exitY=1;html=1;entryX=0.35;entryY=0;entryDx=0;entryDy=0;" target="5" value="Uses UI">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="12" parent="1" style="rounded=1;fillColor=#f8fafc;strokeColor=#64748b;fontColor=#334155;dashed=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;External Target APIs&lt;/b&gt;&lt;br&gt;Public HTTP/HTTPS&lt;br&gt;Endpoints" vertex="1">
+          <mxGeometry height="74" width="175" x="605" y="190" as="geometry" />
         </mxCell>
-        <mxCell id="21" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;dashed=1;exitX=0.85;exitY=0;entryX=0;entryY=0.5;html=1;" target="3" value="Loads Chart.js">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="13" parent="1" style="rounded=1;fillColor=#f8fafc;strokeColor=#64748b;fontColor=#334155;dashed=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;Alembic CLI&lt;/b&gt;&lt;br&gt;Versioned Schema&lt;br&gt;Migrations (migrations/)" vertex="1">
+          <mxGeometry height="72" width="175" x="605" y="448" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" style="rounded=1;fillColor=#f8fafc;strokeColor=#cbd5e1;fontSize=10;fontColor=#334155;whiteSpace=wrap;html=1;" value="&lt;b&gt;Legend:&lt;/b&gt; Blue = Client · Green = App/Monitor · Amber = Security · Slate = SQLite · Dashed = External/CLI" vertex="1">
+          <mxGeometry height="72" width="190" x="20" y="448" as="geometry" />
+        </mxCell>
+        <mxCell id="20" edge="1" parent="1" source="3" style="rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;html=1;labelBackgroundColor=default;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.7037;exitDx=0;exitDy=0;entryX=0;entryY=0.125;entryDx=0;entryDy=0;" target="5" value="Uses UI">
+          <mxGeometry relative="1" x="-0.114" as="geometry">
             <Array as="points">
-              <mxPoint x="230" y="48" />
+              <mxPoint x="10" y="90" />
+              <mxPoint x="10" y="190" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="22" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" target="6" value="HTML &amp; JSON">
+        <mxCell id="21" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;" target="6" value="HTTPS">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="23" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;exitX=0.15;exitY=1;entryX=0.6;entryY=0;html=1;" target="7" value="Validate URL">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="24" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;" target="8" value="Lifespan &amp; Manual">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="25" edge="1" parent="1" source="8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;exitX=0;exitY=0.5;entryX=1;entryY=0.5;html=1;" target="7" value="DNS Check">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="26" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;exitX=0.3;exitY=1;entryX=0.4;entryY=0;html=1;" target="9" value="SQLAlchemy 2.x">
+        <mxCell id="22" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" target="8" value="HTML &amp; JSON">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="383" y="255" />
-              <mxPoint x="274" y="255" />
+              <mxPoint x="230" y="220" />
+              <mxPoint x="230" y="129" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="27" edge="1" parent="1" source="8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;exitX=0.5;exitY=1;entryX=0.75;entryY=0;html=1;" target="9" value="Persist Results">
+        <mxCell id="23" edge="1" parent="1" source="8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;" target="9" value="Lifespan &amp; Manual">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="28" edge="1" parent="1" source="8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" target="10" value="GET (No Redirects)">
+        <mxCell id="24" edge="1" parent="1" source="8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;exitX=1;exitY=0.8;entryX=1;entryY=0.25;html=1;labelBackgroundColor=default;" target="10" value="URL/DNS Check">
+          <mxGeometry relative="1" x="-0.538" as="geometry">
+            <Array as="points">
+              <mxPoint x="550" y="150" />
+              <mxPoint x="550" y="308" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="25" edge="1" parent="1" source="9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;" target="10" value="Pre-Check DNS">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="29" edge="1" parent="1" source="11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;entryX=1;entryY=0.5;html=1;exitX=0;exitY=0.53846;exitDx=0;exitDy=0;" target="9" value="DDL">
+        <mxCell id="26" edge="1" parent="1" source="8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;exitX=0;exitY=0.8;entryX=0;entryY=0.5;html=1;" target="11" value="SQLAlchemy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="235" y="150" />
+              <mxPoint x="235" y="484" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="27" edge="1" parent="1" source="9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;exitX=1;exitY=0.8;entryX=0.75;entryY=0;html=1;" target="11" value="Persist Checks">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="578" y="250" />
+              <mxPoint x="578" y="405" />
+              <mxPoint x="475" y="405" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="28" edge="1" parent="1" source="9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;entryX=0;entryY=0.5;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="12" value="GET Stream">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="29" edge="1" parent="1" source="13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;fontSize=10;strokeColor=#334155;fontColor=#1e293b;exitX=0;exitY=0.5;entryX=1;entryY=0.5;html=1;" target="11" value="DDL">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

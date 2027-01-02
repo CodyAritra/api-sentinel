@@ -1,16 +1,18 @@
 # API Sentinel — Architecture & Engineering Design
 
-This document describes the architecture of **API Sentinel (Version 1)** based on the implemented Python codebase. For the full set of C4, sequence, and ERD Mermaid diagrams, see [`docs/architecture/README.md`](docs/architecture/README.md).
+This document describes the architecture of **API Sentinel (Version 1)** based on the implemented Python codebase.
+
+- **Editable Draw.io Diagrams & SVG Previews:** [`docs/architecture/drawio/README.md`](docs/architecture/drawio/README.md)
+- **Mermaid Technical Diagrams:** [`docs/architecture/README.md`](docs/architecture/README.md)
 
 ---
 
 ## 1. Overall Architecture (C4 Overview)
 
-API Sentinel is a single-process, layered **FastAPI** application running on `127.0.0.1:8000` with an in-process **APScheduler** monitoring engine and a **SQLite** database (`api_sentinel.db`).
+API Sentinel is a single-process, layered **FastAPI** application running on `127.0.0.1:8000` with an in-process **APScheduler** monitoring engine, internal **SSRF** validation, and a **SQLite** database (`api_sentinel.db`).
 
-- **C4 Level 1 — System Context** ([`system-context.mmd`](docs/architecture/system-context.mmd)): A local developer/operator interacts with API Sentinel via browser or REST API; API Sentinel sends non-redirecting `GET` checks to external HTTP/HTTPS endpoints; the browser loads Chart.js from `cdn.jsdelivr.net`.
-- **C4 Level 2 — Containers** ([`container.mmd`](docs/architecture/container.mmd)): Browser UI (Jinja2 + Vanilla JS + Chart.js), FastAPI ASGI application (`app/main.py`), In-Process Monitoring Scheduler (`APScheduler` + `HTTPX`), SQLite database, and Alembic CLI.
-- **C4 Level 3 — Components** ([`component.mmd`](docs/architecture/component.mmd)): Layered separation across Presentation/Routing, Domain Services, Monitoring/Security, and SQLAlchemy 2.x Persistence.
+- **System Context & Runtime Architecture** ([`api-sentinel-architecture.svg`](docs/architecture/drawio/api-sentinel-architecture.svg) · [`.drawio`](docs/architecture/drawio/api-sentinel-architecture.drawio)): Separates the Browser Execution Environment (Jinja2 HTML5, CSS3, Vanilla JS, Chart.js), the FastAPI Server Process (API/HTML routes, in-process APScheduler + HTTPX, internal SSRF security), the persistent SQLite store, and external tooling/targets (External Target APIs, Chart.js CDN, Alembic CLI).
+- **Components & Behavior** ([`component.mmd`](docs/architecture/component.mmd) · [`monitoring-incident-lifecycle.svg`](docs/architecture/drawio/monitoring-incident-lifecycle.svg)): Layered separation across Presentation/Routing, Domain Services, Monitoring/Security, and SQLAlchemy 2.x Persistence.
 
 ---
 
@@ -34,7 +36,7 @@ API Sentinel is a single-process, layered **FastAPI** application running on `12
 
 ## 3. Data Flow & Database Relationships
 
-Detailed ERD: [`docs/architecture/database-erd.mmd`](docs/architecture/database-erd.mmd)
+Detailed ERD: [`docs/architecture/drawio/database-erd.svg`](docs/architecture/drawio/database-erd.svg) ([`.drawio`](docs/architecture/drawio/database-erd.drawio))
 
 All tables use integer primary keys, UTC-aware timestamps (`UTCDateTime`), and `ON DELETE CASCADE` foreign keys:
 
@@ -48,7 +50,7 @@ Schema changes are managed strictly through **Alembic** (`alembic upgrade head`)
 
 ## 4. Monitoring & Scheduling Lifecycle
 
-Detailed sequence: [`docs/architecture/monitoring-sequence.mmd`](docs/architecture/monitoring-sequence.mmd)
+Detailed sequence: [`docs/architecture/monitoring-sequence.mmd`](docs/architecture/monitoring-sequence.mmd) · Lifecycle diagram: [`monitoring-incident-lifecycle.svg`](docs/architecture/drawio/monitoring-incident-lifecycle.svg)
 
 1. **Startup**: FastAPI `lifespan` starts a single `AsyncIOScheduler` instance (`id="api_sentinel_due_checks"`, `max_instances=1`, `coalesce=True`).
 2. **Due Selection**: Every `scheduler_tick_seconds` (default `10s`), `run_due_checks()` queries active endpoints where `last_checked_at` is `None` or `(now - last_checked_at) >= check_interval`.
@@ -60,7 +62,7 @@ Detailed sequence: [`docs/architecture/monitoring-sequence.mmd`](docs/architectu
 
 ## 5. Incident Lifecycle
 
-Detailed sequence: [`docs/architecture/incident-sequence.mmd`](docs/architecture/incident-sequence.mmd)
+Detailed lifecycle: [`docs/architecture/drawio/monitoring-incident-lifecycle.svg`](docs/architecture/drawio/monitoring-incident-lifecycle.svg) ([`.drawio`](docs/architecture/drawio/monitoring-incident-lifecycle.drawio))
 
 - **Healthy (`200 <= status_code < 400`)**: Resets `consecutive_failures = 0`, sets endpoint status to `operational`. If an `active` incident exists, marks it `resolved`, sets `resolved_at`, and creates an `incident_resolved` notification.
 - **Failure (`>= 400`, timeout, connection/DNS error, or SSRF block)**: Increments `consecutive_failures`.
